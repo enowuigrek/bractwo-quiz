@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin } from "./supabase/serwer";
 import { idMarkiZadania, markaZadania } from "./marka-serwer";
-import { MARKI, type IdMarki } from "./marka";
+import { MARKI, ma, type IdMarki } from "./marka";
 
 const CIASTECZKO = "bq_admin";
 // 30 dni: prowadzący loguje się w domu i w lokalu nie musi wpisywać hasła na telefonie.
@@ -69,9 +69,12 @@ export const widziWszystko = (rola: Rola) => rola.typ !== "lokal";
 /** Narzędzia techniczne i rzeczy „tylko dla mnie”: boty, pijany finał, nowe lokale, konta, lokal testowy. */
 export const jestTworca = (rola: Rola) => rola.typ === "tworca";
 /** Zmienia pytania pijanego finału (włączyć go w swojej grze może każdy). */
-export const mozePijanyFinal = jestTworca;
-/** Degustacja (02.11): na razie tylko twórca, dopóki jej nie skończymy (03.11); inni nie widzą zakładki ani kafelka. */
-export const mozeDegustacje = jestTworca;
+export const mozePijanyFinal = (rola: Rola) => jestTworca(rola) && ma(MARKI[rola.marka], "pijany-final");
+/**
+ * Degustacja (02.11): na razie tylko twórca, dopóki jej nie skończymy (03.11); inni nie widzą zakładki ani kafelka.
+ * W marce bez degustacji (JOWES, 30.11) nie ma jej nikt.
+ */
+export const mozeDegustacje = (rola: Rola) => jestTworca(rola) && ma(MARKI[rola.marka], "degustacja");
 /** Lokal, w którego imieniu działa zalogowany, albo null (twórca, Bractwo). */
 export const lokalRoli = (rola: Rola): string | null => (rola.typ === "lokal" ? rola.lokalId : null);
 /** Lokale, których rola nie widzi (lokal testowy u Bractwa). */

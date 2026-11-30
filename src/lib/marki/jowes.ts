@@ -80,6 +80,7 @@ export const JOWES: Marka = {
     "lista-lokali",
     "logo-lokalu-w-naglowku",
     "etykieta-ciekawostki",
+    "degustacja",
   ],
   zasady: { botyDlaKazdego: true, lokalTylkoSwoje: true, rolaBractwa: false },
 };

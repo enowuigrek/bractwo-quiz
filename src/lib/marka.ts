@@ -36,7 +36,9 @@ export type Element =
   /** napis „Ciekawostka” nad planszą */
   | "etykieta-ciekawostki"
   /** chmurki z pytaniem przy drodze każdego finalisty na TV */
-  | "chmurki-pytan-w-finale";
+  | "chmurki-pytan-w-finale"
+  /** degustacja (trzeci rodzaj quizu, `quizy.degustacja`): zakładka, kafelek w kreatorze i tworzenie */
+  | "degustacja";
 
 /** Teksty, które różnią się między markami. */
 export type Slownik = {
