@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { wymagajAdmina } from "@/lib/admin";
+import { ma } from "@/lib/marka";
+import { markaZadania } from "@/lib/marka-serwer";
 import { IkonaPuchar } from "@/components/ikony";
 import { WAGA_TYPU, oknoMs, przedzial } from "@/lib/gra/punktacja";
 import { NAZWY_TYPOW } from "@/lib/zadania";
@@ -18,6 +20,8 @@ const KOLEJNOSC = ["wybor", "prawda_falsz", "wielokrotny", "szacowanie", "kolejn
  */
 export default async function ZasadyPubQuizu() {
   await wymagajAdmina();
+  // marka bez pijanego finału (JOWES, 30.11) w ogóle o nim nie wspomina
+  const zPijanym = ma(await markaZadania(), "pijany-final");
   return (
     <main className="zasady">
       <p className="okruchy">
@@ -144,7 +148,10 @@ export default async function ZasadyPubQuizu() {
         <ul className="zasady-lista">
           <li>Wygrywa najwięcej punktów. Gracze z równą liczbą punktów dzielą miejsce.</li>
           <li>Podium i nagrody według punktów; TV pokazuje na zmianę podium i całą tabelę.</li>
-          <li>W pub quizie nie ma etapów, ciekawostek, odpadania, finału trójki ani pijanego finału.</li>
+          <li>
+            W pub quizie nie ma etapów, ciekawostek, odpadania
+            {zPijanym ? ", finału trójki ani pijanego finału" : " ani finału"}.
+          </li>
         </ul>
       </section>
     </main>

@@ -1,3 +1,5 @@
+import { ma } from "@/lib/marka";
+import { markaZadania } from "@/lib/marka-serwer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { wymagajAdmina } from "@/lib/admin";
@@ -56,6 +58,8 @@ function grajacyWEtapach(n: number, etapow: number): number[] {
  */
 export default async function ZasadyWyscigu() {
   await wymagajAdmina();
+  // marka bez pijanego finału (JOWES, 30.11): bez niego na drodze etapów i bez jego sekcji
+  const zPijanym = ma(await markaZadania(), "pijany-final");
   const szablon = SZABLONY_QUIZU.find((s) => s.klucz === "wyscig")!;
   const etapy: EtapWyscigu[] = szablon.etapy.map((e) => ({
     ...SZABLONY_ETAPOW.find((s) => s.klucz === e.szablon)!,
@@ -109,11 +113,13 @@ export default async function ZasadyWyscigu() {
               </span>
             </li>
           ))}
-          <li className="pijany">
-            <span className="zasady-droga-nr">?</span>
-            <strong>Pijany finał</strong>
-            <span>opcjonalny, nic nie liczy</span>
-          </li>
+          {zPijanym && (
+            <li className="pijany">
+              <span className="zasady-droga-nr">?</span>
+              <strong>Pijany finał</strong>
+              <span>opcjonalny, nic nie liczy</span>
+            </li>
+          )}
           <li>
             <span className="zasady-droga-nr">
               <IkonaPuchar />
@@ -328,6 +334,7 @@ export default async function ZasadyWyscigu() {
         </section>
       )}
 
+      {zPijanym && (
       <section className="panel-sekcja">
         <h2>Pijany finał (opcjonalny)</h2>
         <ul className="zasady-lista">
@@ -351,6 +358,7 @@ export default async function ZasadyWyscigu() {
           <li>Pytania są wspólne dla wszystkich quizów; edytuje się je pod finałem w każdym quizie z wyścigiem.</li>
         </ul>
       </section>
+      )}
     </main>
   );
 }
