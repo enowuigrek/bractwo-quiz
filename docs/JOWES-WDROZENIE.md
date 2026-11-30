@@ -32,9 +32,10 @@ Poprawka tylko dla JOWES (np. pilna przed eventem) to commit na `jowes`, który 
       Katalog z eksportem musi być poza repo (nicki, zdjęcia, skróty haseł); skrypt odmawia zapisu w repo.
 - [ ] Zrzut samego schematu bazy Bractwa (tabele, funkcje, wyzwalacze, uprawnienia, bucket), bez danych i bez treści quizów
       Bractwa. Potrzebne hasło bazy z panelu Supabase (Connect → connection string), potem:
-      `pg_dump --schema-only --no-owner --schema=public --schema=wewn "<connection string>" > schemat.sql`
-      (plus ustawienia bucketu i Realtime, Claude dopisze po zrzucie).
-- [ ] Gałąź `jowes` z obecnego `main`.
+      `/opt/homebrew/opt/libpq/bin/pg_dump --schema-only --no-owner --schema=public --schema=wewn "<connection string>" > ../jowes-eksport/schemat.sql`
+      (`pg_dump` zainstalowany 30.11 przez `brew install libpq`; hasło wpisuje Łukasz w terminalu, nie w czacie; bucket
+      zakłada import, Realtime Broadcast działa w nowym projekcie od razu).
+- [x] Gałąź `jowes` z obecnego `main` (30.11, na GitHubie).
 
 ## Na spotkaniu (z Zbyszkiem)
 
