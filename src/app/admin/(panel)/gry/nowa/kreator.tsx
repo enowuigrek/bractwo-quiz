@@ -333,8 +333,9 @@ export function Kreator({ lokale, quizy, glowny, zDegustacja }: Props) {
           </fieldset>
           )}
 
-          {/* tylko główny: jego gry są domyślnie ukryte przed panelem lokalu, w którym grał */}
-          {glowny && (
+          {/* tylko główny: jego gry są domyślnie ukryte przed panelem lokalu, w którym grał; w marce bez Bractwa (JOWES)
+              nie ma „gier Bractwa”, więc i przełącznika */}
+          {glowny && marka.zasady.rolaBractwa && (
               <fieldset>
                 <legend>Widoczność</legend>
                 <label className="przelacznik">

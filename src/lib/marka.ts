@@ -133,8 +133,9 @@ export type Marka = {
     /** rola lokalu widzi tylko quizy swojego lokalu, bez udostępnionych quizów Bractwa */
     lokalTylkoSwoje: boolean;
     /**
-     * rola Bractwa („widzi wszystkie lokale”, `konta_role.rola = 'bractwo'`); bez niej (JOWES, 30.11) jej nie ma
-     * w „działam jako” ani przy zakładaniu kont i nie działa, nawet jeśli jest w bazie
+     * warstwa Bractwa nad lokalami: rola Bractwa („widzi wszystkie lokale”, `konta_role.rola = 'bractwo'`) i „gry
+     * Bractwa” (`sesje.tylko_glowny`, przełącznik „tylko Bractwo” w kreatorze). Bez niej (JOWES, 30.11) roli nie ma
+     * w „działam jako” ani przy zakładaniu kont, nie działa nawet nadana, a każda gra jest grą organizacji
      */
     rolaBractwa: boolean;
   };

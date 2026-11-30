@@ -11,7 +11,7 @@ import type { Nagroda, StanFormularza } from "@/lib/typy";
 import { MAX_GRACZY } from "@/lib/gra/wyscig";
 import { LIMITY } from "../quizy/limity";
 import { markaZadania } from "@/lib/marka-serwer";
-import { ma } from "@/lib/marka";
+import { MARKI, ma } from "@/lib/marka";
 
 const MAX_OKAZJA = 80;
 const MAX_NOTATKA = 5000;
@@ -125,7 +125,11 @@ export async function uruchomGre(_: StanFormularza, dane: FormData): Promise<Sta
   const pijany_final =
     !!finalySerii && dane.get("pijany_final") === "on" && ma(await markaZadania(), "pijany-final");
   // gra głównego jest domyślnie tylko jego (lokal jej nie widzi; przełącznik w kreatorze); gra z ukrytego quizu zawsze
-  const tylko_glowny = widziWszystko(rola) && (dane.get("tylko_glowny") === "on" || !quiz?.udostepniony);
+  // w marce bez Bractwa (JOWES, 30.11) nie ma „gier Bractwa”: gra zawsze jest grą organizacji
+  const tylko_glowny =
+    MARKI[rola.marka].zasady.rolaBractwa &&
+    widziWszystko(rola) &&
+    (dane.get("tylko_glowny") === "on" || !quiz?.udostepniony);
   const za_barem = pijany_final
     ? String(dane.get("za_barem") ?? "")
         .trim()
