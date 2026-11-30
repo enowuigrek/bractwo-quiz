@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin } from "./supabase/serwer";
 import { idMarkiZadania, markaZadania } from "./marka-serwer";
-import type { IdMarki } from "./marka";
+import { MARKI, type IdMarki } from "./marka";
 
 const CIASTECZKO = "bq_admin";
 // 30 dni: prowadzący loguje się w domu i w lokalu nie musi wpisywać hasła na telefonie.
@@ -177,7 +177,10 @@ function nadaneRole(konto: KontoZBazy, marka: IdMarki | null): RolaKonta[] {
   if (marka && konto.marka !== marka && !role.some((r) => r.rola === "tworca")) return [];
   return [
     ...(role.some((r) => r.rola === "tworca") ? [{ rola: "tworca" as const }] : []),
-    ...(role.some((r) => r.rola === "bractwo") ? [{ rola: "bractwo" as const }] : []),
+    // rola Bractwa tylko w marce, która ją ma (bez niej, np. JOWES, nie działa nawet nadana)
+    ...(role.some((r) => r.rola === "bractwo") && (!marka || MARKI[marka].zasady.rolaBractwa)
+      ? [{ rola: "bractwo" as const }]
+      : []),
     ...role
       .filter((r) => r.rola === "lokal" && r.lokal_id && (!marka || r.lokale?.marka === marka))
       .map((r) => ({ rola: "lokal" as const, lokalId: r.lokal_id! })),
@@ -230,7 +233,11 @@ export async function roleDoWyboru(rola: Rola): Promise<{ kod: string; nazwa: st
     .order("nazwa")
     .returns<{ id: string; nazwa: string; logo_url: string | null }[]>();
   const role: RolaKonta[] = tworca
-    ? [{ rola: "tworca" }, { rola: "bractwo" }, ...(lokale ?? []).map((l) => ({ rola: "lokal" as const, lokalId: l.id }))]
+    ? [
+        { rola: "tworca" },
+        ...(MARKI[marka].zasady.rolaBractwa ? [{ rola: "bractwo" as const }] : []),
+        ...(lokale ?? []).map((l) => ({ rola: "lokal" as const, lokalId: l.id })),
+      ]
     : nadaneRole(konto, marka);
   return role.map((r) => {
     const lokal = r.rola === "lokal" ? lokale?.find((l) => l.id === r.lokalId) : null;

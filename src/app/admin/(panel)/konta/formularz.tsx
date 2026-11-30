@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { LinkDoSkopiowania } from "../gry/[id]/kopiuj";
 import { wygenerujLink, zapiszKonto, type StanKonta } from "./akcje";
+import { useMarka } from "@/components/marka";
 
 export type KontoDoEdycji = {
   id: string;
@@ -26,6 +27,8 @@ export function FormularzKonta({
   lokalNaStart?: string | null;
 }) {
   const [stan, akcja, trwa] = useActionState<StanKonta, FormData>(zapiszKonto.bind(null, konto?.id ?? null), {});
+  // rola Bractwa tylko w marce, która ją ma (JOWES nie, 30.11)
+  const zBractwem = useMarka().zasady.rolaBractwa;
   const ma = (rola: string, lokal: string | null = null) =>
     konto ? konto.role.some((r) => r.rola === rola && r.lokal_id === lokal) : rola === "lokal" && lokal === lokalNaStart;
 
@@ -61,9 +64,11 @@ export function FormularzKonta({
       </div>
       <fieldset className="konto-role">
         <legend>Dostęp</legend>
-        <label className="przelacznik">
-          <input type="checkbox" name="rola" value="bractwo" defaultChecked={ma("bractwo")} /> Bractwo Piwne
-        </label>
+        {zBractwem && (
+          <label className="przelacznik">
+            <input type="checkbox" name="rola" value="bractwo" defaultChecked={ma("bractwo")} /> Bractwo Piwne
+          </label>
+        )}
         {lokale.map((l) => (
           <label key={l.id} className="przelacznik">
             <input type="checkbox" name="lokal" value={l.id} defaultChecked={ma("lokal", l.id)} />

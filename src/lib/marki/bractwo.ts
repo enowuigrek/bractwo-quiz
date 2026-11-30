@@ -54,5 +54,5 @@ export const BRACTWO: Marka = {
     szacowanie: "Ile kufli wypije dziś stolik nr 3?",
   },
   wylaczone: ["chmurki-pytan-w-finale"],
-  zasady: { botyDlaKazdego: false, lokalTylkoSwoje: false },
+  zasady: { botyDlaKazdego: false, lokalTylkoSwoje: false, rolaBractwa: true },
 };

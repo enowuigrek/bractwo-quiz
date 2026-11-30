@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { emailZPola, nowyLinkHasla, wymagajTworcy } from "@/lib/admin";
+import { MARKI, type IdMarki } from "@/lib/marka";
 import { adresAplikacji } from "@/lib/adres";
 import { supabaseAdmin } from "@/lib/supabase/serwer";
 
@@ -12,11 +13,13 @@ export type StanKonta = { blad?: string; ok?: string; link?: string; id?: string
 type Rola = { rola: "tworca" | "bractwo" | "lokal"; lokal_id: string | null };
 
 /** Role z formularza: pola `rola` (tworca, bractwo) i `lokal` (id lokali). */
-function roleZFormularza(dane: FormData): Rola[] {
+function roleZFormularza(dane: FormData, marka: IdMarki): Rola[] {
   const role = dane.getAll("rola").map(String);
+  // rola Bractwa tylko w marce, która ją ma (JOWES nie)
+  const zBractwem = MARKI[marka].zasady.rolaBractwa;
   return [
     ...(role.includes("tworca") ? [{ rola: "tworca" as const, lokal_id: null }] : []),
-    ...(role.includes("bractwo") ? [{ rola: "bractwo" as const, lokal_id: null }] : []),
+    ...(zBractwem && role.includes("bractwo") ? [{ rola: "bractwo" as const, lokal_id: null }] : []),
     ...[...new Set(dane.getAll("lokal").map(String))]
       .filter((id) => /^[0-9a-f-]{36}$/.test(id))
       .map((id) => ({ rola: "lokal" as const, lokal_id: id })),
@@ -38,7 +41,7 @@ export async function zapiszKonto(id: string | null, _: StanKonta, dane: FormDat
   const email = emailZPola(dane.get("email"));
   if (!nazwa || nazwa.length > 60) return { blad: "Podaj imię (do 60 znaków)." };
   if (!email) return { blad: "Podaj adres e-mail." };
-  const role = roleZFormularza(dane);
+  const role = roleZFormularza(dane, tworca.marka);
   // twórca nie odbiera sobie roli twórcy (nie miałby jak wrócić do panelu kont)
   if (id === tworca.konto.id && !role.some((r) => r.rola === "tworca")) {
     return { blad: "Nie odbieraj sobie roli twórcy." };
